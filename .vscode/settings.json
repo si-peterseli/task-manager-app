@@ -1,0 +1,5 @@
+{
+  "tailwindCSS.codeActions": true,
+  "tailwindCSS.codeLens": true,
+  "tailwindCSS.suggestions": true
+}
