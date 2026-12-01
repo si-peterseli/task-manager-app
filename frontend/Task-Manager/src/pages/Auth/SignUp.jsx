@@ -1,9 +1,14 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
 import AuthLayout from "../../components/layouts/AuthLayout";
 import ProfilePhotoSelector from "../../components/inputs/ProfilePhotoSelector";
 import { validateEmail } from "../../utils/helper";
 import Input from "../../components/inputs/Input";
-import { Link } from "react-router-dom";
+import axiosInstance from "../../utils/axiosInstance";
+import { API_PATHS } from "../../utils/apiPaths";
+import { UserContext } from "../../context/userContext";
+import uploadImage from '../../utils/uploadImage.js'
 
 export default function SignUp() {
   const [profilePic, setProfilePic] = useState(null);
@@ -14,28 +19,69 @@ export default function SignUp() {
 
   const [error, setError] = useState(null);
 
+  const { updateUser } = useContext(UserContext);
+  const navigate = useNavigate();
+
   const handleSignUp = async (e) => {
-      e.preventDefault();
-    
-      if (!fullName) {
-        setError('Please enter a full name.');
-        return;
+    e.preventDefault();
+  
+    let profileImageUrl = '';
+
+    if (!fullName) {
+      setError('Please enter a full name.');
+      return;
+    }
+
+    if (!validateEmail(email)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+
+    if (!password) {
+      setError('Please enter the password');
+      return;
+    }
+
+    setError('');
+
+    // SignUp API Call
+    try {
+
+      // Upload image if present
+      if (profilePic) {
+        const imgUploadRes = await uploadImage(profilePic);
+        profileImageUrl = imgUploadRes.imageUrl || '';
       }
 
-      if (!validateEmail(email)) {
-        setError('Please enter a valid email address.');
-        return;
+      const response = await axiosInstance.post(API_PATHS.AUTH.REGISTER, {
+        name: fullName,
+        email,
+        password,
+        adminInviteToken,
+        profileImageUrl
+      });
+
+      const { token, role } = response.data;
+
+      if (token) {
+        localStorage.setItem('token', token);
+        updateUser(response.data);
+
+        // Redirect based on role
+        if (role === 'admin') {
+          navigate('/admin/dashboard');
+        } else {
+          navigate('/user/dashboard')
+        }
       }
-  
-      if (!password) {
-        setError('Please enter the password');
-        return;
+    } catch (err) {
+      if (err.response && err.response.data.message) {
+        setError(error.response.data.message);
+      } else {
+        setError('Something went wrong. Please try again.');
       }
-  
-      setError('');
-  
-      // Login API Call
-    };
+    }
+  };
 
   return (
     <AuthLayout>
