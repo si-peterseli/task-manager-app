@@ -20,6 +20,7 @@ import ViewTaskDetails from './pages/User/ViewTaskDetails';
 
 import PrivateRoute from './routes/PrivateRoute';
 import UserProvider, { UserContext } from './context/userContext';
+import { Toaster } from 'react-hot-toast';
 
 export default function App() {
   return (
@@ -50,6 +51,16 @@ export default function App() {
           </Routes>
         </Router>
       </div>
+
+      <Toaster
+        toastOptions={{
+          className: '',
+          style: {
+            fontSize: '13px'
+          }
+        }}
+      />
+
     </UserProvider>
   )
 }
