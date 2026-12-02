@@ -18,7 +18,8 @@ export const API_PATHS = {
   TASKS: {
     GET_DASHBOARD_DATA: '/api/tasks/dashboard-data',
     GET_USER_DASHBOARD_DATA: '/api/tasks/user-dashboard-data',
-    GET_ALL_TASKS: (taskID) => `/api/tasks/${taskID}`,
+    GET_ALL_TASKS: `/api/tasks/`,
+    GET_TASK_BY_ID: (taskID) => `/api/tasks/${taskID}`,
     CREATE_TASK: '/api/tasks',
     UPDATE_TASK: (taskID) => `/api/tasks/${taskID}`,
     DELETE_TASK: (taskID) => `/api/tasks/${taskID}`,
