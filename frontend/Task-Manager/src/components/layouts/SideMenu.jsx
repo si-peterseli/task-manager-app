@@ -64,6 +64,7 @@ export default function SideMenu({ activeMenu }) {
               ? 'text-primary bg-linear-to-r from-blue-50/40 to-blue-100/50 border-r-3'
               : ''
           } py-3 px-6 mb-3 cursor-pointer`}
+          onClick={() => handleClick(item.path)}
         >
           <item.icon className="text-xl" />
           {item.label}
