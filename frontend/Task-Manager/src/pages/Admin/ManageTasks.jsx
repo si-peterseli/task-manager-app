@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { LuFileSpreadsheet } from "react-icons/lu";
 
 import DashboardLayout from "../../components/layouts/DashboardLayout";
+import TaskStatusTabs from "../../components/TaskStatusTabs";
 
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
@@ -68,6 +69,21 @@ export default function ManageTasks() {
               Download Report
             </button>
           </div>
+
+          {tabs?.[0]?.count > 0 && (
+            <div className="flex items-center gap-3">
+              <TaskStatusTabs
+                tabs={tabs}
+                activeTab={filterStatus}
+                setActiveTab={setFilterStatus}
+              />
+
+              <button className="hidden md:flex download-btn" onClick={handleDownloadReport}>
+                <LuFileSpreadsheet className="text-lg" />
+                Download Report
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </DashboardLayout>
