@@ -7,7 +7,7 @@ const excelJS = require('exceljs');
 // @access  Private (Admin only)
 const exportTasksReport = async (req, res) => {
   try {
-    const tasks = await Task.find().populate('assignedTo', 'name email');
+    const tasks = await Task.find().populate('assignedTo', 'name email').lean();
 
     const workbook = new excelJS.Workbook();
     const worksheet = workbook.addWorksheet('Tasks Report');
@@ -35,20 +35,21 @@ const exportTasksReport = async (req, res) => {
         dueDate: task.dueDate.toISOString().split('T')[0],
         assignedTo: assignedTo || 'Unassigned'
       });
+    });
 
-      res.setHeader(
+    res.setHeader(
         'Content-Type',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-      );
-      res.setHeader(
-        'Content-Disposition',
-        'attachment; filename="tasks_report.xlsx"'
-      );
+    );
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename="tasks_report.xlsx"'
+    );
 
-      return workbook.xlsx.write(res).then(() => {
-        res.end();
-      });
-    })
+    await workbook.xlsx.write(res);
+    if (!res.writableEnded) {
+      res.end();
+    }
   } catch (err) {
     res
       .status(500)
