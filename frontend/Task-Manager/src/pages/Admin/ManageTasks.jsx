@@ -8,6 +8,7 @@ import TaskCard from "../../components/Cards/TaskCard";
 
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
+import toast from "react-hot-toast";
 
 
 export default function ManageTasks() {
@@ -48,7 +49,26 @@ export default function ManageTasks() {
   }
 
   // download task report
-  const handleDownloadReport = async () => {};
+  const handleDownloadReport = async () => {
+    try {
+      const response = await axiosInstance.get(API_PATHS.REPORTS.EXPORT_TASKS, {
+        responseType: 'blob'
+      });
+
+      // Create a URL for the blob
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'task_details.xlsx');
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Error downloading task details:', error);
+      toast.error('Failed to download task details. Please try again.')
+    }
+  };
 
   useEffect(() => {
     getAllTasks(filterStatus);
